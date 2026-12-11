@@ -42,6 +42,7 @@ export type WorkItem = {
 
 export type Article = {
   slug: string;
+  cover?: string | null;
   title: string;
   summary: string;
   date: string;

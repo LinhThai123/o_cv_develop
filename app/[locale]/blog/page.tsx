@@ -39,6 +39,7 @@ export default async function BlogPage({
           <li key={post.slug}>
             <WorkCard
               href={`/blog/${post.slug}`}
+              cover={post.cover}
               kicker={post.date}
               title={post.title}
               summary={post.summary}

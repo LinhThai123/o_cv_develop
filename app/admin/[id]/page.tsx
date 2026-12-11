@@ -18,8 +18,10 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
   return (
     <PostForm
         mode="edit"
+        blobEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
         initial={{
           id,
+          cover: post.cover ?? "",
           slug: post.slug,
           date: post.date,
           tags: post.tags.join(", "),

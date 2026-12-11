@@ -21,6 +21,7 @@ npm run dev                  # http://localhost:3000
 | `MONGODB_URI` | Có | Connection string MongoDB Atlas (Node.js driver) |
 | `MONGODB_DB` | Không | Tên database, mặc định `devprofile` |
 | `ADMIN_PASSWORD` | Có | Mật khẩu đăng nhập `/admin` |
+| `BLOB_READ_WRITE_TOKEN` | Không | Token Vercel Blob để upload ảnh bìa; thiếu thì chỉ dán được URL ảnh |
 | `ADMIN_SESSION_SECRET` | Có | Chuỗi ngẫu nhiên ≥ 32 ký tự để ký cookie phiên. Đổi giá trị này sẽ đăng xuất mọi phiên. |
 
 Thiếu MongoDB thì form chỉ gửi email; thiếu cả hai thì form báo chưa cấu hình.
@@ -29,14 +30,14 @@ Thiếu MongoDB thì form chỉ gửi email; thiếu cả hai thì form báo ch�
 
 MongoDB Atlas, database `devprofile` (collection và index tự tạo khi dùng lần đầu):
 
-- `posts`: bài blog (vi bắt buộc, en tuỳ chọn, nháp/xuất bản), slug unique.
+- `posts`: bài blog (vi bắt buộc, en tuỳ chọn, nháp/xuất bản, ảnh bìa `cover`), slug unique.
 - `contact_messages`: tin từ form liên hệ.
 - `admin_login_failures`: đếm lần đăng nhập sai để chặn dò mật khẩu (5 lần / 15 phút / IP).
 Trên Atlas phải mở **Network Access** cho `0.0.0.0/0`, vì Vercel không có IP cố định.
 
 ## Quản trị blog
 
-Vào `/admin`, đăng nhập bằng `ADMIN_PASSWORD`. Tạo, sửa, xoá bài; bỏ chọn "Xuất bản" để lưu nháp. Nội dung: mỗi đoạn văn cách nhau một dòng trống.
+Vào `/admin`, đăng nhập bằng `ADMIN_PASSWORD`. Tạo, sửa, xoá bài; bỏ chọn "Xuất bản" để lưu nháp. Ảnh bìa: upload thẳng lên Vercel Blob (route `/admin/upload` cấp token, tối đa 8MB) hoặc dán URL; ảnh cũ trên Blob được xoá khi đổi ảnh hoặc xoá bài. Nội dung: mỗi đoạn văn cách nhau một dòng trống.
 Trang blog, CV và sitemap là trang tĩnh, được làm mới ngay khi lưu bài (`revalidatePath`) và tự làm mới mỗi giờ.
 
 ## Cấu trúc

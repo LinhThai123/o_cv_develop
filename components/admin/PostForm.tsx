@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { savePost, type PostField, type PostFormState } from "@/app/admin/actions";
+import { CoverField } from "@/components/admin/CoverField";
 import { slugify } from "@/lib/slug";
 
 type Values = {
   id?: string;
+  cover: string;
   slug: string;
   date: string;
   tags: string;
@@ -23,6 +25,7 @@ type Lang = "vi" | "en";
 type TextKey = Exclude<keyof Values, "id" | "published">;
 
 const empty: Values = {
+  cover: "",
   slug: "",
   date: "",
   tags: "",
@@ -48,15 +51,18 @@ function countParagraphs(text: string): number {
 export function PostForm({
   initial,
   mode,
+  blobEnabled,
 }: {
   initial: Partial<Values>;
   mode: "create" | "edit";
+  blobEnabled: boolean;
 }) {
   // State có kiểm soát: React 19 tự reset form sau khi submit, nên giữ giá trị ở đây để không mất bài khi có lỗi.
   const [values, setValues] = useState<Values>({ ...empty, ...initial });
   const [slugTouched, setSlugTouched] = useState(mode === "edit" || Boolean(initial.slug));
   const [lang, setLang] = useState<Lang>("vi");
   const [dirty, setDirty] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [state, action, pending] = useActionState<PostFormState, FormData>(savePost, {});
   const errors = state.fieldErrors ?? {};
 
@@ -99,7 +105,7 @@ export function PostForm({
   ];
 
   return (
-    <form action={action}>
+    <form action={action} noValidate>
       {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
 
       <div>
@@ -232,15 +238,23 @@ export function PostForm({
 
             <button
               type="submit"
-              disabled={pending}
+              disabled={pending || uploading}
               className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-primary px-6 font-bold text-on-primary hover:bg-primary-hover disabled:opacity-60"
             >
-              {pending ? "Đang lưu…" : values.published ? "Lưu và xuất bản" : "Lưu nháp"}
+              {pending ? "Đang lưu…" : uploading ? "Đang upload ảnh…" : values.published ? "Lưu và xuất bản" : "Lưu nháp"}
             </button>
             <p className="mt-2 min-h-5 text-center text-xs text-muted">
               {dirty ? "Có thay đổi chưa lưu" : mode === "edit" ? "Chưa có thay đổi" : ""}
             </p>
           </section>
+
+          <CoverField
+            value={values.cover}
+            onChange={(url) => update("cover", url)}
+            onUploadingChange={setUploading}
+            blobEnabled={blobEnabled}
+            error={errors.cover}
+          />
 
           <section className="space-y-5 rounded-3xl border border-line bg-card p-5">
             <h2 className="text-xs font-bold tracking-[0.14em] text-muted uppercase">Thông tin bài</h2>
@@ -321,10 +335,10 @@ export function PostForm({
         </span>
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || uploading}
           className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 font-bold text-on-primary hover:bg-primary-hover disabled:opacity-60"
         >
-          {pending ? "Đang lưu…" : values.published ? "Lưu và xuất bản" : "Lưu nháp"}
+          {pending ? "Đang lưu…" : uploading ? "Đang upload ảnh…" : values.published ? "Lưu và xuất bản" : "Lưu nháp"}
         </button>
       </div>
     </form>

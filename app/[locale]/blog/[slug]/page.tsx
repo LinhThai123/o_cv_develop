@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { CoverImage } from "@/components/CoverImage";
 import { Frame } from "@/components/Frame";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -28,7 +29,7 @@ export async function generateMetadata({
   const locale = prepareLocale(raw);
   const post = await getPublishedPost(locale, slug);
   if (!post) return {};
-  return pageMeta(locale, `/blog/${slug}`, post.title, post.summary);
+  return pageMeta(locale, `/blog/${slug}`, post.title, post.summary, post.cover);
 }
 
 export default async function PostPage({
@@ -51,6 +52,14 @@ export default async function PostPage({
       <Link href="/blog" className="font-bold text-primary">
         {t("back")}
       </Link>
+      {post.cover ? (
+        <CoverImage
+          src={post.cover}
+          sizes="(min-width: 768px) 672px, 100vw"
+          preload
+          className="mt-6 rounded-3xl border border-line"
+        />
+      ) : null}
       <p className="mt-6 text-sm font-bold text-muted">{published}</p>
       <h1 className="mt-2 text-5xl font-extrabold tracking-tight">{post.title}</h1>
       <p className="mt-4 text-lg leading-8 text-muted">{post.summary}</p>

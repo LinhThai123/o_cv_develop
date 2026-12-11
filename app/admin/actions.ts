@@ -1,5 +1,6 @@
 "use server";
 
+import { del } from "@vercel/blob";
 import { ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
@@ -14,6 +15,7 @@ import {
 } from "@/lib/admin-auth";
 import { getDb, getPostsCollection, type PostTranslation } from "@/lib/mongodb";
 import { slugify } from "@/lib/slug";
+import { isBlobUrl, isValidCoverUrl } from "@/lib/cover";
 
 /* ---------------------------------- Đăng nhập ---------------------------------- */
 
@@ -64,6 +66,7 @@ export async function logout(): Promise<void> {
 /* ---------------------------------- Bài viết ---------------------------------- */
 
 export type PostField =
+  | "cover"
   | "slug"
   | "date"
   | "viTitle"
@@ -94,6 +97,12 @@ function text(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "").trim();
 }
 
+/** Xoá file ảnh trên Vercel Blob khi không còn dùng; URL ngoài thì bỏ qua. Lỗi chỉ ghi log. */
+async function deleteBlob(url: string | null | undefined) {
+  if (!url || !isBlobUrl(url) || !process.env.BLOB_READ_WRITE_TOKEN) return;
+  await del(url).catch((error) => console.error("[admin] delete blob failed:", error));
+}
+
 /** Làm mới mọi trang công khai (blog, CV, sitemap) ngay sau khi dữ liệu bài viết đổi. */
 function refreshPublicPages() {
   revalidatePath("/[locale]", "layout");
@@ -118,8 +127,12 @@ export async function savePost(_previous: PostFormState, formData: FormData): Pr
     .filter(Boolean)
     .slice(0, 10);
   const published = formData.get("published") === "on";
+  const cover = text(formData, "cover") || null;
 
   const fieldErrors: NonNullable<PostFormState["fieldErrors"]> = {};
+  if (cover && !isValidCoverUrl(cover)) {
+    fieldErrors.cover = "URL ảnh không hợp lệ (cần bắt đầu bằng https://).";
+  }
   if (!SLUG_PATTERN.test(slug) || slug.length > 80) {
     fieldErrors.slug = "Chỉ dùng chữ thường không dấu, số và dấu gạch ngang (tối đa 80 ký tự).";
   }
@@ -150,16 +163,19 @@ export async function savePost(_previous: PostFormState, formData: FormData): Pr
   if (!posts) return { error: "Chưa cấu hình MONGODB_URI." };
 
   const now = new Date();
+  let replacedCover: string | null | undefined;
   try {
     if (id) {
       if (!ObjectId.isValid(id)) return { error: "Bài viết không tồn tại." };
-      const result = await posts.updateOne(
+      const before = await posts.findOneAndUpdate(
         { _id: new ObjectId(id) },
-        { $set: { slug, date, tags, published, vi, en, updatedAt: now } },
+        { $set: { slug, date, tags, published, cover, vi, en, updatedAt: now } },
+        { returnDocument: "before", projection: { cover: 1 } },
       );
-      if (result.matchedCount === 0) return { error: "Bài viết không tồn tại hoặc đã bị xoá." };
+      if (!before) return { error: "Bài viết không tồn tại hoặc đã bị xoá." };
+      if (before.cover && before.cover !== cover) replacedCover = before.cover;
     } else {
-      await posts.insertOne({ slug, date, tags, published, vi, en, createdAt: now, updatedAt: now });
+      await posts.insertOne({ slug, date, tags, published, cover, vi, en, createdAt: now, updatedAt: now });
     }
   } catch (error) {
     if ((error as { code?: number }).code === 11000) {
@@ -169,6 +185,7 @@ export async function savePost(_previous: PostFormState, formData: FormData): Pr
     return { error: "Không lưu được bài viết. Thử lại sau." };
   }
 
+  await deleteBlob(replacedCover);
   refreshPublicPages();
   redirect("/admin?saved=1");
 }
@@ -179,7 +196,8 @@ export async function deletePost(formData: FormData): Promise<void> {
   const id = text(formData, "id");
   const posts = await getPostsCollection();
   if (posts && ObjectId.isValid(id)) {
-    await posts.deleteOne({ _id: new ObjectId(id) });
+    const removed = await posts.findOneAndDelete({ _id: new ObjectId(id) }, { projection: { cover: 1 } });
+    await deleteBlob(removed?.cover);
     refreshPublicPages();
   }
 

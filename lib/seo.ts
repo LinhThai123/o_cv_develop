@@ -12,6 +12,7 @@ export function pageMeta(
   path: string,
   title: string,
   description: string,
+  image?: string | null,
 ): Metadata {
   const suffix = path === "/" ? "" : path;
   const href = (code: Locale) => new URL(`/${code}${suffix}`, siteUrl).toString();
@@ -33,6 +34,8 @@ export function pageMeta(
       url: href(locale),
       type: "website",
       locale: locale === "vi" ? "vi_VN" : "en_US",
+      ...(image ? { images: [{ url: image }] } : {}),
     },
+    ...(image ? { twitter: { card: "summary_large_image", images: [image] } } : {}),
   };
 }

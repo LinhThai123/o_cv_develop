@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DeletePostButton } from "@/components/admin/DeletePostButton";
+import { CoverImage } from "@/components/CoverImage";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getPostsCollection } from "@/lib/mongodb";
 
@@ -65,10 +66,19 @@ export default async function AdminPostsPage({
                 return (
                   <tr key={id} className="border-b border-line last:border-0">
                     <td className="px-4 py-3">
-                      <Link href={`/admin/${id}`} className="font-bold hover:text-primary">
-                        {post.vi.title}
-                      </Link>
-                      <p className="text-xs text-muted">/{post.slug}</p>
+                      <div className="flex items-center gap-3">
+                        {post.cover ? (
+                          <CoverImage src={post.cover} sizes="80px" className="w-20 shrink-0 rounded-lg border border-line" />
+                        ) : (
+                          <div className="aspect-[16/9] w-20 shrink-0 rounded-lg border border-dashed border-line" aria-hidden />
+                        )}
+                        <div className="min-w-0">
+                          <Link href={`/admin/${id}`} className="font-bold hover:text-primary">
+                            {post.vi.title}
+                          </Link>
+                          <p className="text-xs text-muted">/{post.slug}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">{post.date}</td>
                     <td className="px-4 py-3">{post.en ? "VI, EN" : "VI"}</td>

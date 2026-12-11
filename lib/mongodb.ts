@@ -21,6 +21,8 @@ export type PostDoc = {
   date: string;
   tags: string[];
   published: boolean;
+  /** URL ảnh bìa (Vercel Blob hoặc URL https bất kỳ). Thiếu hoặc null = không có ảnh. */
+  cover?: string | null;
   vi: PostTranslation;
   /** Bản tiếng Anh không bắt buộc: thiếu thì bài chỉ hiện ở /vi. */
   en: PostTranslation | null;

@@ -8,6 +8,7 @@ function toArticle(doc: PostDoc, locale: Locale): Article | null {
   if (!text || !text.title) return null;
   return {
     slug: doc.slug,
+    cover: doc.cover ?? null,
     title: text.title,
     summary: text.summary,
     date: doc.date,
