@@ -12,6 +12,9 @@ const nunito = Nunito({
   display: "swap",
 });
 
+// Trang quản trị luôn render theo từng request, không bao giờ tạo sẵn hay cache.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Quản trị",
   robots: { index: false, follow: false },

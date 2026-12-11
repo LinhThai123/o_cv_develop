@@ -86,10 +86,13 @@ export async function destroySession(): Promise<void> {
 }
 
 export async function isAdmin(): Promise<boolean> {
+  // Đọc cookie trước mọi kiểm tra khác: việc này luôn đánh dấu trang là động,
+  // để trang admin không bị tạo sẵn và cache trên CDN khi build thiếu biến môi trường.
+  const value = (await cookies()).get(COOKIE)?.value;
+
   const secret = getSecret();
   if (!secret || !process.env.ADMIN_PASSWORD) return false;
 
-  const value = (await cookies()).get(COOKIE)?.value;
   if (!value) return false;
 
   const [expires, signature] = value.split(".");
