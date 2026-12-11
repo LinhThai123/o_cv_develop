@@ -20,19 +20,32 @@ npm run dev                  # http://localhost:3000
 | `CONTACT_FROM` | Có | Người gửi, ví dụ `Portfolio <onboarding@resend.dev>` |
 | `MONGODB_URI` | Có | Connection string MongoDB Atlas (Node.js driver) |
 | `MONGODB_DB` | Không | Tên database, mặc định `devprofile` |
+| `ADMIN_PASSWORD` | Có | Mật khẩu đăng nhập `/admin` |
+| `ADMIN_SESSION_SECRET` | Có | Chuỗi ngẫu nhiên ≥ 32 ký tự để ký cookie phiên. Đổi giá trị này sẽ đăng xuất mọi phiên. |
 
 Thiếu MongoDB thì form chỉ gửi email; thiếu cả hai thì form báo chưa cấu hình.
 
 ## Database
 
-MongoDB Atlas, database `devprofile`, collection `contact_messages` (tự tạo khi có tin đầu tiên, index `{ email, createdAt }` được tạo tự động).
+MongoDB Atlas, database `devprofile` (collection và index tự tạo khi dùng lần đầu):
+
+- `posts`: bài blog (vi bắt buộc, en tuỳ chọn, nháp/xuất bản), slug unique.
+- `contact_messages`: tin từ form liên hệ.
+- `admin_login_failures`: đếm lần đăng nhập sai để chặn dò mật khẩu (5 lần / 15 phút / IP).
 Trên Atlas phải mở **Network Access** cho `0.0.0.0/0`, vì Vercel không có IP cố định.
+
+## Quản trị blog
+
+Vào `/admin`, đăng nhập bằng `ADMIN_PASSWORD`. Tạo, sửa, xoá bài; bỏ chọn "Xuất bản" để lưu nháp. Nội dung: mỗi đoạn văn cách nhau một dòng trống.
+Trang blog, CV và sitemap là trang tĩnh, được làm mới ngay khi lưu bài (`revalidatePath`) và tự làm mới mỗi giờ.
 
 ## Cấu trúc
 
 - `app/[locale]/`: các trang (vi/en)
 - `app/actions/contact.ts`: server action của form liên hệ
-- `content/`: nội dung tĩnh (CV, dự án, blog…)
+- `app/admin/`: trang quản trị (layout riêng, ngoài phần đa ngôn ngữ), `actions.ts` chứa login/savePost/deletePost
+- `lib/posts.ts`: đọc bài đã xuất bản cho trang công khai; `lib/admin-auth.ts`: phiên đăng nhập admin
+- `content/`: nội dung tĩnh (CV, dự án, dịch vụ, chính sách…); blog nằm trong MongoDB
 - `messages/`: chuỗi giao diện i18n
 - `lib/`: SEO, mail, MongoDB client
 - `proxy.ts`: middleware chuyển hướng ngôn ngữ của next-intl

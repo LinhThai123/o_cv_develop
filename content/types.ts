@@ -71,7 +71,6 @@ export type SiteContent = {
   cv: Record<RoleId, CvContent>;
   projects: WorkItem[];
   products: WorkItem[];
-  posts: Article[];
   services: Service[];
   reviews: Review[];
   legal: {

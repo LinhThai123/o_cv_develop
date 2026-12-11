@@ -105,7 +105,8 @@
     "openProduct": "View product",
     "openPost": "Read post",
     "missingTitle": "This page is not here",
-    "missingLede": "That path is not on the site."
+    "missingLede": "That path is not on the site.",
+    "blogEmpty": "No posts yet."
   },
   "contactForm": {
     "name": "Name",

@@ -1,10 +1,31 @@
-import { MongoClient, type Collection, type Db } from "mongodb";
+import { MongoClient, type Collection, type Db, type ObjectId } from "mongodb";
 
 // Server-only. Giữ 1 MongoClient cho mỗi instance (dev hot-reload và serverless trên Vercel)
 // để không mở kết nối mới ở mỗi request.
 const globalForMongo = globalThis as unknown as {
   mongoClientPromise?: Promise<MongoClient>;
   mongoIndexesReady?: Promise<unknown>;
+  mongoPostIndexesReady?: Promise<unknown>;
+};
+
+export type PostTranslation = {
+  title: string;
+  summary: string;
+  body: string[];
+};
+
+export type PostDoc = {
+  _id?: ObjectId;
+  slug: string;
+  /** YYYY-MM-DD */
+  date: string;
+  tags: string[];
+  published: boolean;
+  vi: PostTranslation;
+  /** Bản tiếng Anh không bắt buộc: thiếu thì bài chỉ hiện ở /vi. */
+  en: PostTranslation | null;
+  createdAt: Date;
+  updatedAt: Date;
 };
 
 export type ContactMessageDoc = {
@@ -48,6 +69,22 @@ export async function getContactMessages(): Promise<Collection<ContactMessageDoc
       globalForMongo.mongoIndexesReady = undefined;
     });
   await globalForMongo.mongoIndexesReady;
+
+  return collection;
+}
+
+export async function getPostsCollection(): Promise<Collection<PostDoc> | null> {
+  const db = await getDb();
+  if (!db) return null;
+
+  const collection = db.collection<PostDoc>("posts");
+  globalForMongo.mongoPostIndexesReady ??= Promise.all([
+    collection.createIndex({ slug: 1 }, { unique: true }),
+    collection.createIndex({ published: 1, date: -1 }),
+  ]).catch(() => {
+    globalForMongo.mongoPostIndexesReady = undefined;
+  });
+  await globalForMongo.mongoPostIndexesReady;
 
   return collection;
 }

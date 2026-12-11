@@ -326,7 +326,6 @@ export const content: SiteContent = {
       ],
     },
   ],
-  posts: [],
   services: [
     {
       title: "API và nghiệp vụ backend",

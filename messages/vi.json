@@ -105,7 +105,8 @@
     "openProduct": "Xem sản phẩm",
     "openPost": "Đọc bài",
     "missingTitle": "Không thấy trang này",
-    "missingLede": "Đường dẫn không có trên site."
+    "missingLede": "Đường dẫn không có trên site.",
+    "blogEmpty": "Chưa có bài viết nào."
   },
   "contactForm": {
     "name": "Tên",

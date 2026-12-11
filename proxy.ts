@@ -4,5 +4,6 @@ import { routing } from "./i18n/routing";
 export default createMiddleware(routing);
 
 export const config = {
-  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+  // /admin nằm ngoài phần đa ngôn ngữ nên không đi qua middleware của next-intl.
+  matcher: "/((?!api|trpc|_next|_vercel|admin(?:/|$)|.*\\..*).*)",
 };

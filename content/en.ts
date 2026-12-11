@@ -323,7 +323,6 @@ export const content: SiteContent = {
       ],
     },
   ],
-  posts: [],
   services: [
     {
       title: "Backend APIs",

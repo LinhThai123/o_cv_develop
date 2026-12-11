@@ -1,18 +1,22 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Frame } from "@/components/Frame";
-import { getContent } from "@/content";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { prepareLocale } from "@/lib/locale";
+import { getPublishedPost, getPublishedPosts } from "@/lib/posts";
 import { pageMeta } from "@/lib/seo";
 
-export function generateStaticParams({
+export const revalidate = 3600;
+
+// Bài mới tạo sau khi build vẫn mở được (dynamicParams mặc định là true) và được cache sau lần đầu.
+export async function generateStaticParams({
   params,
 }: {
   params: { locale: string };
 }) {
-  return getContent(params.locale as Locale).posts.map((item) => ({ slug: item.slug }));
+  const posts = await getPublishedPosts(params.locale as Locale);
+  return posts.map((item) => ({ slug: item.slug }));
 }
 
 export async function generateMetadata({
@@ -22,7 +26,7 @@ export async function generateMetadata({
 }) {
   const { locale: raw, slug } = await params;
   const locale = prepareLocale(raw);
-  const post = getContent(locale).posts.find((item) => item.slug === slug);
+  const post = await getPublishedPost(locale, slug);
   if (!post) return {};
   return pageMeta(locale, `/blog/${slug}`, post.title, post.summary);
 }
@@ -35,7 +39,7 @@ export default async function PostPage({
   const { locale: raw, slug } = await params;
   const locale = prepareLocale(raw);
   const t = await getTranslations("pages");
-  const post = getContent(locale).posts.find((item) => item.slug === slug);
+  const post = await getPublishedPost(locale, slug);
   if (!post) notFound();
   const published = new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(
     new Date(post.date),
@@ -51,8 +55,10 @@ export default async function PostPage({
       <h1 className="mt-2 text-5xl font-extrabold tracking-tight">{post.title}</h1>
       <p className="mt-4 text-lg leading-8 text-muted">{post.summary}</p>
       <div className="mt-6 space-y-4 leading-8">
-        {post.body.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+        {post.body.map((paragraph, index) => (
+          <p key={index} className="whitespace-pre-line">
+            {paragraph}
+          </p>
         ))}
       </div>
     </article>
