@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
+  adminConfigProblem,
   checkPassword,
   createSession,
   destroySession,
@@ -27,7 +28,7 @@ async function clientIp(): Promise<string> {
 
 export async function login(_previous: LoginState, formData: FormData): Promise<LoginState> {
   if (!isAdminConfigured()) {
-    return { error: "Chưa cấu hình ADMIN_PASSWORD và ADMIN_SESSION_SECRET (tối thiểu 32 ký tự)." };
+    return { error: adminConfigProblem() ?? "Cấu hình admin chưa đúng." };
   }
 
   const ip = await clientIp();

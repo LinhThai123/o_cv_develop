@@ -17,6 +17,36 @@ export function isAdminConfigured(): boolean {
   return Boolean(process.env.ADMIN_PASSWORD && getSecret());
 }
 
+/**
+ * Mô tả vì sao cấu hình admin chưa dùng được, để hiện trên trang đăng nhập.
+ * Chỉ nêu tên biến và độ dài, không bao giờ để lộ giá trị.
+ */
+export function adminConfigProblem(): string | null {
+  const problems: string[] = [];
+  const password = process.env.ADMIN_PASSWORD;
+  const secret = process.env.ADMIN_SESSION_SECRET;
+
+  if (!password) problems.push("thiếu biến ADMIN_PASSWORD");
+  if (!secret) {
+    problems.push("thiếu biến ADMIN_SESSION_SECRET");
+  } else if (secret.length < 32) {
+    problems.push(`ADMIN_SESSION_SECRET chỉ có ${secret.length} ký tự (cần ≥ 32)`);
+  }
+  for (const [name, value] of [
+    ["ADMIN_PASSWORD", password],
+    ["ADMIN_SESSION_SECRET", secret],
+  ] as const) {
+    if (value && (value !== value.trim() || /^["']|["']$/.test(value))) {
+      problems.push(`${name} có khoảng trắng hoặc dấu nháy ở đầu/cuối`);
+    }
+  }
+
+  if (problems.length === 0) return null;
+
+  const env = process.env.VERCEL_ENV ? ` Môi trường Vercel hiện tại: ${process.env.VERCEL_ENV}.` : "";
+  return `Cấu hình admin chưa đúng: ${problems.join("; ")}.${env}`;
+}
+
 function sign(value: string, secret: string): string {
   return createHmac("sha256", secret).update(value).digest("base64url");
 }
