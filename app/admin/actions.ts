@@ -13,6 +13,7 @@ import {
   requireAdmin,
 } from "@/lib/admin-auth";
 import { getDb, getPostsCollection, type PostTranslation } from "@/lib/mongodb";
+import { slugify } from "@/lib/slug";
 
 /* ---------------------------------- Đăng nhập ---------------------------------- */
 
@@ -79,18 +80,6 @@ export type PostFormState = {
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
-function slugify(input: string): string {
-  return input
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-}
 
 /** Đoạn văn cách nhau bằng một dòng trống. */
 function toParagraphs(text: string): string[] {

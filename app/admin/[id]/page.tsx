@@ -16,9 +16,8 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
   const join = (body: string[] | undefined) => (body ?? []).join("\n\n");
 
   return (
-    <div>
-      <h1 className="text-3xl font-extrabold">Sửa bài viết</h1>
-      <PostForm
+    <PostForm
+        mode="edit"
         initial={{
           id,
           slug: post.slug,
@@ -33,6 +32,5 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
           enBody: join(post.en?.body),
         }}
       />
-    </div>
   );
 }

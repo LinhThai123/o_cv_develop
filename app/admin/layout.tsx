@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <html lang="vi" className={`${nunito.variable} h-full`}>
       <body className="min-h-full bg-paper font-sans text-ink antialiased">
         <header className="border-b border-line bg-card">
-          <div className="mx-auto flex min-h-16 w-full max-w-[1100px] items-center gap-6 px-6">
+          <div className="mx-auto flex min-h-16 w-full max-w-[1100px] items-center gap-4 overflow-x-auto px-4 whitespace-nowrap sm:gap-6 sm:px-6">
             <Link href="/admin" className="font-extrabold">
               Quản trị
             </Link>
@@ -42,7 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               </>
             ) : null}
             <div className="ml-auto flex items-center gap-4 text-sm">
-              <a href="/vi/blog" target="_blank" rel="noreferrer" className="font-bold text-muted hover:text-primary">
+              <a href="/vi/blog" target="_blank" rel="noreferrer" className="hidden font-bold text-muted hover:text-primary sm:inline">
                 Xem blog ↗
               </a>
               {signedIn ? (
@@ -55,7 +55,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1100px] px-6 py-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1100px] px-4 py-8 sm:px-6 sm:py-10">{children}</main>
       </body>
     </html>
   );
