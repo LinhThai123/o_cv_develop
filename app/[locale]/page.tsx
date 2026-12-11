@@ -61,8 +61,9 @@ export default async function HomePage({
             </Link>
           </div>
         </div>
-        <div className="hidden justify-center md:flex md:w-[320px] md:shrink-0">
-          <div className="grid aspect-square w-full max-w-[280px] place-items-center rounded-full bg-container p-3">
+        {/* Mobile: ảnh nhỏ nằm trên phần chữ (flex-col-reverse), canh trái. Desktop: ảnh lớn bên phải. */}
+        <div className="flex justify-start md:w-[320px] md:shrink-0 md:justify-center">
+          <div className="grid aspect-square w-40 place-items-center rounded-full bg-container p-2 md:w-full md:max-w-[280px] md:p-3">
             <Avatar size={280} alt={profile.name} preload className="h-full w-full" />
           </div>
         </div>
