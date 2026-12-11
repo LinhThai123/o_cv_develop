@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { Avatar } from "@/components/Avatar";
 import { profile } from "@/content/profile";
 import { Link, usePathname } from "@/i18n/navigation";
 
@@ -47,9 +48,7 @@ export function Header() {
       <div className="relative mx-auto flex min-h-[72px] w-full max-w-[1248px] items-center px-6">
         <Link href="/" className="flex items-center gap-2.5 font-extrabold">
           <span className="rounded-full bg-container p-0.5">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-xs text-on-primary">
-              {profile.initials}
-            </span>
+            <Avatar size={36} className="h-9 w-9" />
           </span>
           {profile.name}
         </Link>

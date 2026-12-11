@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Avatar } from "@/components/Avatar";
 import { profile } from "@/content/profile";
 import type { Article, CvContent } from "@/content/types";
 import { Link } from "@/i18n/navigation";
@@ -23,10 +24,8 @@ export async function CvView({
   return (
     <article>
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        <div aria-hidden className="w-fit shrink-0 rounded-full bg-container p-2">
-          <div className="grid h-32 w-32 place-items-center rounded-full bg-primary text-4xl font-extrabold text-on-primary">
-            {profile.initials}
-          </div>
+        <div className="w-fit shrink-0 rounded-full bg-container p-2">
+          <Avatar size={128} alt={profile.name} preload className="h-32 w-32" />
         </div>
         <div>
           <h1 className="text-5xl font-extrabold tracking-tight">{profile.name}</h1>

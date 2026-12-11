@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Avatar } from "@/components/Avatar";
 import { profile } from "@/content/profile";
 import { getContent } from "@/content";
 import { ServiceCard } from "@/components/ServiceCard";
@@ -62,9 +63,7 @@ export default async function HomePage({
         </div>
         <div className="hidden justify-center md:flex md:w-[320px] md:shrink-0">
           <div className="grid aspect-square w-full max-w-[280px] place-items-center rounded-full bg-container p-3">
-            <div className="grid h-full w-full place-items-center rounded-full bg-primary text-6xl font-extrabold text-on-primary">
-              {profile.initials}
-            </div>
+            <Avatar size={280} alt={profile.name} preload className="h-full w-full" />
           </div>
         </div>
       </section>
