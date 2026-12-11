@@ -1,7 +1,8 @@
 "use server";
 
 import { sendContactEmail } from "@/lib/mail";
-import { getSupabase } from "@/lib/supabase";
+import { getContactMessages } from "@/lib/mongodb";
+import type { ObjectId } from "mongodb";
 
 export type ContactField = "name" | "email" | "message";
 export type FieldCode = "required" | "email_invalid" | "message_short";
@@ -46,44 +47,43 @@ export async function submitContact(
     return { ok: true };
   }
 
-  // 1. Lưu vào Supabase trước để tin không bị mất nếu gửi mail lỗi.
-  const db = getSupabase();
-  let savedId: number | null = null;
+  // 1. Lưu vào MongoDB trước để tin không bị mất nếu gửi mail lỗi.
+  let collection: Awaited<ReturnType<typeof getContactMessages>> = null;
+  let savedId: ObjectId | null = null;
 
-  if (db) {
-    const since = new Date(Date.now() - RATE_WINDOW_MINUTES * 60_000).toISOString();
-    const { count } = await db
-      .from("contact_messages")
-      .select("id", { count: "exact", head: true })
-      .eq("email", email)
-      .gte("created_at", since);
+  try {
+    collection = await getContactMessages();
+    if (collection) {
+      const since = new Date(Date.now() - RATE_WINDOW_MINUTES * 60_000);
+      const recent = await collection.countDocuments({ email, createdAt: { $gte: since } });
+      if (recent >= RATE_MAX_MESSAGES) {
+        return { ok: false, error: "rate_limited" };
+      }
 
-    if ((count ?? 0) >= RATE_MAX_MESSAGES) {
-      return { ok: false, error: "rate_limited" };
+      const result = await collection.insertOne({
+        name,
+        email,
+        message,
+        mailSent: false,
+        createdAt: new Date(),
+      });
+      savedId = result.insertedId;
     }
-
-    const { data, error } = await db
-      .from("contact_messages")
-      .insert({ name, email, message })
-      .select("id")
-      .single();
-
-    if (error) {
-      console.error("[contact] Supabase insert failed:", error.message);
-    } else {
-      savedId = data.id;
-    }
+  } catch (error) {
+    console.error("[contact] MongoDB error:", error);
   }
 
   // 2. Gửi email thông báo.
   const sent = await sendContactEmail({ name, email, message });
 
-  if (sent.ok && db && savedId !== null) {
-    await db.from("contact_messages").update({ mail_sent: true }).eq("id", savedId);
+  if (sent.ok && collection && savedId) {
+    await collection
+      .updateOne({ _id: savedId }, { $set: { mailSent: true } })
+      .catch((error) => console.error("[contact] MongoDB update failed:", error));
   }
 
   // Đã lưu được vào DB thì coi như thành công, kể cả khi mail lỗi.
-  if (sent.ok || savedId !== null) {
+  if (sent.ok || savedId) {
     return { ok: true };
   }
 
